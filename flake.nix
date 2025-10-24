@@ -7,21 +7,47 @@
   };
 
   outputs = { self, nixpkgs, flake-utils }:
-    flake-utils.lib.eachDefaultSystem (system:
+    let
+      # Overlay that adds mono-complete and omnisharp-mono to pkgs
+      overlay = final: prev: {
+        mono-complete = final.callPackage ./mono-complete.nix { };
+        omnisharp-mono = final.callPackage ./omnisharp-mono.nix { };
+      };
+    in
+    {
+      # Export the overlay for use in other flakes
+      overlays.default = overlay;
+
+      # Per-system outputs
+    } // flake-utils.lib.eachDefaultSystem (system:
       let
-        pkgs = nixpkgs.legacyPackages.${system};
-        mono-complete = import ./default.nix { inherit pkgs; };
-        omnisharp-mono = import ./omnisharp-mono.nix { inherit pkgs; };
+        pkgs = import nixpkgs {
+          inherit system;
+          overlays = [ overlay ];
+        };
       in
       {
-        packages.default = mono-complete;
-        packages.mono-complete = mono-complete;
-        packages.omnisharp-mono = omnisharp-mono;
+        packages = {
+          default = pkgs.mono-complete;
+          mono-complete = pkgs.mono-complete;
+          omnisharp-mono = pkgs.omnisharp-mono;
+        };
+
+        # Apps for easy running
+        apps = {
+          omnisharp-mono = {
+            type = "app";
+            program = "${pkgs.writeShellScript "omnisharp-mono-wrapper" ''
+              export PATH="${pkgs.mono-complete}/bin:$PATH"
+              exec "${pkgs.omnisharp-mono}/bin/omnisharp-mono" "$@"
+            ''}";
+          };
+        };
 
         devShells.default = pkgs.mkShell {
           buildInputs = [
-            mono-complete
-            omnisharp-mono
+            pkgs.mono-complete
+            pkgs.omnisharp-mono
           ];
 
           shellHook = ''
