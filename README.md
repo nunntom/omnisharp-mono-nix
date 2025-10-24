@@ -17,14 +17,14 @@ For users not using flakes, you can use this repository with traditional Nix com
 
 ```bash
 # Build mono-complete
-nix-build https://github.com/yourusername/mono-complete-nix/archive/master.tar.gz -A mono-complete
+nix-build https://github.com/nunntom/omnisharp-mono-nix/archive/master.tar.gz -A mono-complete
 
 # Build omnisharp-mono
-nix-build https://github.com/yourusername/mono-complete-nix/archive/master.tar.gz -A omnisharp-mono
+nix-build https://github.com/nunntom/omnisharp-mono-nix/archive/master.tar.gz -A omnisharp-mono
 
 # Or clone and build locally
-git clone https://github.com/yourusername/mono-complete-nix
-cd mono-complete-nix
+git clone https://github.com/nunntom/omnisharp-mono-nix
+cd omnisharp-mono-nix
 nix-build -A mono-complete
 ```
 
@@ -35,7 +35,7 @@ nix-build -A mono-complete
 
 let
   mono-complete-src = builtins.fetchTarball {
-    url = "https://github.com/yourusername/mono-complete-nix/archive/master.tar.gz";
+    url = "https://github.com/nunntom/omnisharp-mono-nix/archive/master.tar.gz";
     # Optional: add sha256 for reproducibility
     # sha256 = "...";
   };
@@ -56,7 +56,7 @@ in
 
 let
   mono-complete-src = builtins.fetchTarball {
-    url = "https://github.com/yourusername/mono-complete-nix/archive/master.tar.gz";
+    url = "https://github.com/nunntom/omnisharp-mono-nix/archive/master.tar.gz";
   };
   mono-complete-overlay = (import mono-complete-src { inherit pkgs; }).overlay;
 in
@@ -77,7 +77,7 @@ in
 
 let
   mono-complete-src = builtins.fetchTarball {
-    url = "https://github.com/yourusername/mono-complete-nix/archive/master.tar.gz";
+    url = "https://github.com/nunntom/omnisharp-mono-nix/archive/master.tar.gz";
   };
   mono-complete-pkgs = import mono-complete-src { inherit pkgs; };
 in
@@ -97,8 +97,8 @@ pkgs.mkShell {
 
 **Note:** This repository includes an example `shell.nix` that you can use directly if you clone the repo:
 ```bash
-git clone https://github.com/yourusername/mono-complete-nix
-cd mono-complete-nix
+git clone https://github.com/nunntom/omnisharp-mono-nix
+cd omnisharp-mono-nix
 nix-shell
 ```
 
@@ -110,7 +110,7 @@ Add this flake as an input to your `flake.nix`:
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    mono-complete.url = "github:yourusername/mono-complete-nix";
+    mono-complete.url = "github:nunntom/omnisharp-mono-nix";
   };
 
   outputs = { self, nixpkgs, mono-complete }:
@@ -137,7 +137,7 @@ The flake provides an overlay to extend your pkgs:
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    mono-complete.url = "github:yourusername/mono-complete-nix";
+    mono-complete.url = "github:nunntom/omnisharp-mono-nix";
   };
 
   outputs = { self, nixpkgs, mono-complete }:
@@ -168,7 +168,7 @@ Using the overlay in `configuration.nix`:
 {
   nixpkgs.overlays = [
     (import (builtins.fetchTarball {
-      url = "https://github.com/yourusername/mono-complete-nix/archive/master.tar.gz";
+      url = "https://github.com/nunntom/omnisharp-mono-nix/archive/master.tar.gz";
     })).overlays.default
   ];
 
@@ -185,7 +185,7 @@ Or in a flake-based NixOS configuration:
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    mono-complete.url = "github:yourusername/mono-complete-nix";
+    mono-complete.url = "github:nunntom/omnisharp-mono-nix";
   };
 
   outputs = { self, nixpkgs, mono-complete }: {
@@ -213,7 +213,7 @@ Enter the development shell to test:
 ```bash
 nix develop
 # or
-nix develop github:yourusername/mono-complete-nix
+nix develop github:nunntom/omnisharp-mono-nix
 ```
 
 This will provide:
@@ -230,9 +230,13 @@ nix build
 
 # Build omnisharp-mono
 nix build .#omnisharp-mono
+# or remotely:
+nix build github:nunntom/omnisharp-mono-nix#omnisharp-mono
 
 # Run omnisharp directly
 nix run .#omnisharp-mono -- --help
+# or remotely:
+nix run github:nunntom/omnisharp-mono-nix#omnisharp-mono -- --help
 ```
 
 ## Why this package?
